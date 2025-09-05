@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departmental Student Information Website</title>
+  <link rel="stylesheet" href="/Student Information Board website/src/css/style.css">
+  <!-- Favicon for the website -->
+  <link rel="icon" href="/Student Information Board website/asset/images/FUTO_logo.png" type="image/png">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="/Student Information Board website/asset/images/FUTO_logo.png" alt="FUTO Logo" width="50" height="50">
+        <span>FUTO</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" class="active" aria-current="page">Home</a></li>
+       <li><a href="login.html">Student Login</a></li>
+        <li><a href="#news">News</a></li>
+        <li><a href="#announcements">Announcements</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+      <button class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" role="banner">
+    <div class="hero-text">
+      <h1>Back to School</h1>
+      <p>Department of Software Engineering</p>
+    </div>
+    <!-- background image for hero -->
+    <img src="" alt="" class="hero-bg">
+  </section>
+
+  <!-- Announcements Section -->
+  <section id="announcements" class="announcements">
+    <h2>📢 Announcements</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Resumption</h3>
+        <p>Students are expected for a semester break resumption on <b>1st June 2025</b>.</p>
+      </article>
+      <article class="card">
+        <h3>New Library Hours</h3>
+        <p>Starting next month, the library will be open from <b>8AM - 9PM</b> on weekdays.</p>
+      </article>
+      <article class="card">
+        <h3>Course Registration</h3>
+        <p>Opens on the <b>27th of June</b> and will be closed on the <b>15th of August</b>.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="contact">
+    <h2>Contact Us</h2>
+    <p>Email: <a href="mailto:software@futo.edu.ng">software@futo.edu.ng</a></p>
+    <p>Phone: +234-XXX-XXX-XXXX</p>
+    <p>Address: Federal University of Technology, Owerri</p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Department of Software Engineering, MyUNIV. All rights reserved.</p>
+  </footer>
+
+  <!-- JavaScript for Mobile Menu -->
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    toggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+  </script>
+  <script type="module" src="/Student Information Board website/src/js/App.mjs"></script>
+
+</body>
+</html>

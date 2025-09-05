@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #002147;
+      --accent: #1e90ff;
+      --accent-dark: #0b65c2;
+      --background: #f4f6f9;
+      --card: #fff;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      display: flex;
+      background: var(--background);
+      color: #333;
+      min-height: 100vh;
+    }
+    /* Sidebar always visible*/
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100%;
+      width: 250px;
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 10px;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .profile-card{
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 16px 8px 12px 8px;
+      background: rgba(255,255,255,0.09);
+      border-radius: var(--radius);
+    }
+    .profile-card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      margin-bottom: 10px;
+      object-fit: cover;
+      background: #fff;
+    }
+    .profile-card h3 {
+      margin-bottom: 2px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .profile-card p {
+      font-size: 13px;
+      margin: 2px 0;
+      word-break: break-all;
+      color: #e0e6ed;
+    }
+    .sidebar button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 15px;
+      margin: 4px 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #fff;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+      font-weight: 500;
+    }
+    .sidebar button:hover,
+    .sidebar button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    
+    .profile-card {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 16px 8px 12px 8px;
+      background: rgba(255,255,255,0.09);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .profile-card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      margin-bottom: 10px;
+      object-fit: cover;
+      background: #fff;
+    }
+    .profile-card h3 {
+      margin-bottom: 2px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .profile-card p {
+      font-size: 13px;
+      margin: 2px 0;
+      word-break: break-all;
+      color: #e0e6ed;
+    }
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      font-size: 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 15px;
+      cursor: pointer;
+      position: fixed;
+      top: 15px; left: 15px;
+      z-index: 1100;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    /* Content */
+    .content {
+      margin-left: 250px;
+      padding: 32px 32px 20px 32px;
+      flex: 1;
+      min-width: 0;
+      max-width: 1200px;
+      width: 100%;
+      margin-right: auto;
+      margin-bottom: 60px; /* NEW spacing before footer */
+    }
+    section {
+      margin-bottom: 30px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--card);
+      padding: 24px 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      min-width: 0;
+      transition: box-shadow 0.2s;
+    }
+    .card:hover {
+      box-shadow: 0 8px 24px rgba(30,144,255,0.08);
+    }
+    .card h2 {
+      margin-bottom: 15px;
+      color: var(--primary);
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .card h4 {
+      margin: 10px 0 6px 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    ul {
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+    ul li {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+    .card ul li::before {
+      content: "•";
+      color: var(--accent);
+      margin-right: 7px;
+      font-size: 18px;
+      display: inline-block;
+      width: 12px;
+    }
+    input[type="checkbox"] {
+      margin-right: 8px;
+      accent-color: var(--accent);
+    }
+    button.action {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 14px;
+      margin-left: 8px;
+      transition: background 0.2s;
+      font-weight: 500;
+    }
+    button.action:hover {
+      background: var(--accent-dark);
+    }
+    form label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    form input[type="text"],
+    form input[type="email"],
+    form input[type="tel"] {
+      width: 100%;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+      background: #f8f8f8;
+      transition: border 0.2s;
+    }
+    form input[type="text"]:focus,
+    form input[type="email"]:focus,
+    form input[type="tel"]:focus {
+      border: 1.5px solid var(--accent);
+      outline: none;
+    }
+    form input[type="file"] {
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: #f9f9f9;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #e0e0e0;
+      text-align: center;
+      font-size: 15px;
+    }
+    th {
+      background: #eaf6ff;
+      color: var(--accent-dark);
+    }
+    .links {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .links a {
+      color: var(--accent);
+      text-decoration: underline;
+      font-weight: 500;
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+    .links a:hover {
+      color: var(--accent-dark);
+    }
+    footer {
+      text-align: center;
+      padding: 15px 0 0 0;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      margin-top: 30px;
+      font-size: 0.98rem;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+    }
+    /* NEW Welcome Card */
+    .welcome-card {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      padding: 28px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .welcome-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .welcome-card p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+    /* Responsive */
+    @media (max-width: 900px) {
+      .content {
+        padding: 25px 5vw 15px 5vw;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 700px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        z-index: 1001;
+        transition: left 0.3s;
+      }
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+      .hamburger {
+        display: block;
+      }
+      .content {
+        margin-left: 0;
+        padding: 25px 2vw 15px 2vw;
+      }
+      .profile-card {
+        display: none;
+      }
+      .sidebar .close-btn {
+        display: block;
+      }
+    }
+    @media (max-width: 500px) {
+      .content {
+        padding: 15px 2vw 10px 2vw;
+      }
+      .card {
+        padding: 12px 6px;
+      }
+      .sidebar {
+        width: 90vw;
+        min-width: 0;
+      }
+      .sidebar.collapsed {
+        left: -90vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="hamburger" aria-label="Open Menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+  
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar collapsed" id="sidebar">
+    <div class="profile-card">
+      <img src="/Student Information Board website/asset/images/images.jpeg" alt="Profile Photo">
+      <h3>Onyedika Franklin</h3>
+      <p>Matric No: FUTO/SOE/20251234623</p>
+      <p>Email: softwareeng@gmail.com</p>
+    </div>
+    <button onclick="showSection('dashboard', this)" id="dashboardBtn" class="active"><i class="fas fa-home"></i> Dashboard</button>
+    <button onclick="showSection('personal', this)" id="personalBtn"><i class="fas fa-user"></i> Personal Info</button>
+    <button onclick="showSection('courses', this)" id="coursesBtn"><i class="fas fa-book"></i> Course Registration</button>
+    <button onclick="showSection('results', this)" id="resultsBtn"><i class="fas fa-chart-bar"></i> Results</button>
+    <button onclick="showSection('fees', this)" id="feesBtn"><i class="fas fa-money-bill-wave"></i> Fees</button>
+    <button onclick="showSection('resources', this)" id="resourcesBtn"><i class="fas fa-sign-out-alt"></i> Resources</button>
+    <button onclick="showSection('signout', this)" id="signoutBtn"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Dashboard Section -->
+    <section id="dashboard">
+      <!-- NEW Welcome Back Section -->
+      <div class="card welcome-card">
+        <h2>👋 Welcome Back, Onyedika Franklin!</h2>
+        <p>Here’s a quick glance at your student dashboard. Stay updated with announcements, news, and more below.</p>
+      </div>
+
+      <div class="grid">
+        <!-- Announcements -->
+        <div class="card">
+         <h2>📢 Announcements</h2>
+<ul>
+  <!-- Academic -->
+  <li>Semester resumes on <b>16th June 2025</b>. Welcome back students!</li>
+  <li>Course registration runs from <b>27th June – 15th August 2025</b>. Ensure to register early.</li>
+  <li>Examination Timetable Released – Check the notice board or departmental website for details.</li>
+  
+  <!-- Facilities -->
+  <li>Library hours: <b>8:00 AM – 9:00 PM</b> (Weekdays only).</li>
+  <li>New course materials for CSC 301 & CSC 305 are now available in the departmental e-library.</li>
+  
+  <!-- Meetings & Events -->
+  <li><b>29th August 2025:</b> Departmental Meeting at 10:00 AM in the Main Hall (compulsory for all students).</li>
+  <li><b>3rd September 2025:</b> Departmental orientation for new students, 9:00 AM at Room 101.</li>
+  <li><b>12th September 2025:</b> Research Seminar on <i>"Advancements in Software Engineering"</i> – Room 204, 2:00 PM. Postgraduate attendance encouraged.</li>
+  <li><b>20th September 2025:</b> Guest Lecture on <i>"Artificial Intelligence in Africa"</i> at the ICT Auditorium.</li>
+</ul>
+        </div>
+        <!-- News -->
+        <div class="card">
+          <h2>📰 News</h2>
+<ul>
+  <!-- Departmental Highlights -->
+  <li>🎉 New departmental website officially launched with improved resources for students and staff.</li>
+  <li>🏆 Software Engineering students win <b>National Hackathon 2025</b>, bringing pride to the department.</li>
+  <li>📖 Department releases new academic journal: <i>Innovations in Computer Science</i>, Volume 3 (2025).</li>
+
+  <!-- Events -->
+  <li>🤖 Upcoming Seminar: <b>Artificial Intelligence & Society</b> – <b>10th July 2025</b>, Main Auditorium.</li>
+  <li>🎓 Student Week activities scheduled for <b>22nd – 26th July 2025</b>, featuring debates, games, and exhibitions.</li>
+  <li>🧪 Research Exhibition: Final-year projects showcase on <b>5th August 2025</b> at the ICT Complex.</li>
+
+  <!-- Opportunities -->
+  <li>💼 Internship placements now open for 300-level students. Apply through the departmental office before <b>15th August 2025</b>.</li>
+  <li>🌍 Exchange Program announced with University of Cape Town – Applications close <b>20th August 2025</b>.</li>
+</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal Info Section -->
+<section id="personal" style="display:none;">
+  <div class="card">
+    <h2>Personal Information</h2>
+
+    <form>
+      <!-- Basic Info -->
+      <label>Upload Profile Photo:</label>
+      <input type="file" accept="image/*">
+
+      <label>Name:</label>
+      <input type="text" value="Onyedika Franklin">
+
+      <label>Matric Number:</label>
+      <input type="text" value="FUTO/SOE/2025123462">
+
+      <label>Email:</label>
+      <input type="email" value="softwareeng@gmail.com">
+
+      <label>Phone:</label>
+      <input type="tel" placeholder="Enter phone number">
+
+      <label>Address:</label>
+      <input type="text" placeholder="Enter address">
+
+      <!-- Additional Info -->
+      <label>Date of Birth:</label>
+      <input type="date">
+
+      <label>Gender:</label>
+      <select>
+        <option value="">-- Select Gender --</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+
+      <label>State of Origin:</label>
+      <input type="text" placeholder="Enter state of origin">
+
+      <label>Nationality:</label>
+      <input type="text" placeholder="Enter nationality">
+
+      <!-- Programme Details -->
+      <h3>Programme Details</h3>
+
+      <label>Department:</label>
+      <input type="text" value="Software Engineering">
+
+      <label>Programme:</label>
+      <input type="text" value="B.Eng Software Engineering">
+
+      <label>Level:</label>
+      <select>
+        <option value="">-- Select Level --</option>
+        <option>100 Level</option>
+        <option>200 Level</option>
+        <option>300 Level</option>
+        <option>400 Level</option>
+        <option>500 Level</option>
+      </select>
+
+      <label>Semester:</label>
+      <select>
+        <option value="">-- Select Semester --</option>
+        <option>First Semester</option>
+        <option>Second Semester</option>
+      </select>
+
+      <label>Current Session:</label>
+      <select>
+        <option value="">-- Session --</option>
+        <option>1998/1999</option>
+        <option>1999/2000</option>
+        <option>2000/2001</option>
+        <option>2001/2002</option>
+        <option>2002/2003</option>
+        <option>2003/2004</option>
+        <option>2004/2005</option>
+        <option>2005/2006</option>
+        <option>2006/2007</option>
+        <option>2007/2008</option>
+        <option>2008/2009</option>
+        <option>2009/2010</option>
+        <option>2010/2011</option>
+        <option>2011/2012</option>
+        <option>2012/2013</option>
+        <option>2013/2014</option>    
+        <option>2014/2015</option> 
+        <option>2015/2016</option>
+        <option>2016/2017</option>
+        <option>2017/2018</option>
+        <option>2018/2019</option>
+        <option>2019/2020</option>
+        <option>2020/2021</option>
+        <option>2021/2022</option>
+        <option>2022/2023</option>
+        <option>2023/2024</option>
+        <option selected>2024/2025</option>
+      </select>
+
+      <!-- Save Button -->
+      <button class="action" type="submit">Save Changes</button>
+    </form>
+  </div>
+</section>
+
+<!-- CSS Styling -->
+<style>
+  .card {
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0px 6px 18px rgba(0,0,0,0.1);
+    max-width: 700px;
+    margin: 20px auto;
+  }
+
+  .card h2, .card h3 {
+    margin-bottom: 15px;
+    color: #002147;
+    font-size: 22px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 5px;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 20px;
+  }
+
+  label {
+    font-weight: 600;
+    color: #333;
+    grid-column: span 2;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+  }
+
+  input:focus, select:focus {
+    border-color: #002147;
+    box-shadow: 0 0 5px rgba(0,33,71,0.2);
+  }
+
+  h3 {
+    grid-column: span 2;
+    font-size: 18px;
+    margin-top: 15px;
+  }
+
+  .action {
+    grid-column: span 2;
+    padding: 12px;
+    background: #002147;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .action:hover {
+    background: #004080;
+  }
+</style>
+   <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Course Registration System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f5f7fa; color: #333; line-height: 1.6; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header { background: linear-gradient(135deg, #1a5fb4 0%, #1c71d8 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; align-items: center; }
+    .logo { width: 60px; height: 60px; background-color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 20px; font-size: 28px; color: #1c71d8; }
+    h1 { font-size: 28px; font-weight: 600; }
+    .section { background-color: white; border-radius: 10px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); }
+    h2 { color: #1a5fb4; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e6e9ef; font-size: 22px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 15px; text-align: left; border-bottom: 1px solid #e6e9ef; }
+    th { background-color: #f0f5ff; color: #1a5fb4; font-weight: 600; }
+    tr:hover { background-color: #f9fafc; }
+    .status { padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 500; display: inline-block; }
+    .unapproved { background-color: #ffebe6; color: #c64626; }
+    .approved { background-color: #e6f4ea; color: #0e8044; }
+    .action-cards { display: flex; gap: 20px; flex-wrap: wrap; }
+    .card { flex: 1; min-width: 250px; background: white; border-radius: 10px; padding: 25px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border-top: 4px solid #1c71d8; text-align: center; }
+    .card i { font-size: 40px; color: #1c71d8; margin-bottom: 15px; }
+    .card h3 { margin-bottom: 15px; color: #1a5fb4; }
+    .btn { display: inline-block; background: #1c71d8; color: white; padding: 12px 25px; border-radius: 6px; text-decoration: none; font-weight: 500; transition: all 0.3s ease; border: none; cursor: pointer; }
+    .btn:hover { background: #1a5fb4; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+    .toggle-btn { background: #004e92; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; margin: 8px 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .toggle-btn:hover { background: #003366; }
+    .course-table { width: 100%; border-collapse: collapse; margin: 10px 0 20px 0; font-size: 14px; box-shadow: 0px 3px 8px rgba(0,0,0,0.1); }
+    .course-table th, .course-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    .course-table thead { background: #002147; color: #fff; }
+    .course-table tr:nth-child(even) { background: #f9f9f9; }
+    .course-table tfoot { background: #eef4ff; font-weight: bold; }
+    .action { background: #e63946; border: none; padding: 6px 12px; color: white; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .action:hover { background: #c1121f; }
+    .level-container { margin-bottom: 15px; border-left: 3px solid #1c71d8; padding-left: 15px; }
+    .semester-container { margin: 10px 0 10px 20px; }
+    @media (max-width: 768px) {
+      .action-cards { flex-direction: column; }
+      th, td { padding: 10px; }
+      header { flex-direction: column; text-align: center; }
+      .logo { margin-right: 0; margin-bottom: 15px; }
+      .course-table { font-size: 12px; }
+      .toggle-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+    <h1>Course Registration</h1>
+  </header>
+
+  <!-- Registered Courses -->
+  <div class="section">
+    <h2>Registered Courses History</h2>
+    <table>
+      <thead><tr><th>Session</th><th>Semester</th><th>Level</th><th>Approval Status</th></tr></thead>
+      <tbody>
+        <tr><td>2024-2025</td><td>Harmattan Semester</td><td>300 LEVEL</td><td><span class="status unapproved">Unapproved</span></td></tr>
+        <tr><td>2024-2025</td><td>Rain Semester</td><td>300 LEVEL</td><td><span class="status unapproved">Unapproved</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Actions -->
+  <div class="section">
+    <h2>Register Courses</h2>
+    <div class="action-cards">
+      <div class="card">
+        <i class="fas fa-eye"></i>
+        <h3>View Registration</h3>
+        <button class="btn" onclick="toggleCourseDetails()">View Courses</button>
+      </div>
+      <div class="card">
+        <i class="fas fa-print"></i>
+        <h3>Reprint Registration</h3>
+        <button class="btn">Reprint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Details -->
+  <div class="section" id="courseDetails" style="display:none;">
+    <h2>Registered Courses Details</h2>
+
+    <!-- 100 Level -->
+    <div class="level-container">
+      <button class="toggle-btn" onclick="toggleLevel('100L', event)"><i class="fas fa-caret-down"></i> 📘 100 Level</button>
+      <div id="100L" style="display:none;">
+        <div class="semester-container">
+          <button class="toggle-btn" onclick="toggleSemester('100L1', event)"><i class="fas fa-caret-down"></i> Semester 1</button>
+          <table id="100L1" class="course-table" style="display:none;">
+            <thead><tr><th>Course Code</th><th>Course Title</th><th>Units</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>CSC101</td><td>Intro to Computer Science</td><td>3</td><td><button class="action">Drop</button></td></tr>
+              <tr><td>MTH101</td><td>General Mathematics I</td><td>3</td><td><button class="action">Drop</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="semester-container">
+          <button class="toggle-btn" onclick="toggleSemester('100L2', event)"><i class="fas fa-caret-down"></i> Semester 2</button>
+          <table id="100L2" class="course-table" style="display:none;">
+            <thead><tr><th>Course Code</th><th>Course Title</th><th>Units</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>CSC102</td><td>Algorithms & Flowcharts</td><td>3</td><td><button class="action">Drop</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 200 Level -->
+    <div class="level-container">
+      <button class="toggle-btn" onclick="toggleLevel('200L', event)"><i class="fas fa-caret-down"></i> 📗 200 Level</button>
+      <div id="200L" style="display:none;">
+        <div class="semester-container">
+          <button class="toggle-btn" onclick="toggleSemester('200L1', event)"><i class="fas fa-caret-down"></i> Semester 1</button>
+          <table id="200L1" class="course-table" style="display:none;">
+            <tbody><tr><td>CSC201</td><td>Data Structures</td><td>3</td><td><button class="action">Drop</button></td></tr></tbody>
+          </table>
+        </div>
+        <div class="semester-container">
+          <button class="toggle-btn" onclick="toggleSemester('200L2', event)"><i class="fas fa-caret-down"></i> Semester 2</button>
+          <table id="200L2" class="course-table" style="display:none;">
+            <tbody><tr><td>CSC202</td><td>Algorithms</td><td>3</td><td><button class="action">Drop</button></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 300 Level -->
+    <div class="level-container">
+      <button class="toggle-btn" onclick="toggleLevel('300L', event)"><i class="fas fa-caret-down"></i> 📙 300 Level</button>
+      <div id="300L" style="display:none;">
+        <div class="semester-container">
+          <button class="toggle-btn" onclick="toggleSemester('300L1', event)"><i class="fas fa-caret-down"></i> Semester 1</button>
+          <table id="300L1" class="course-table" style="display:none;">
+            <tbody><tr><td>CSC301</td><td>Operating Systems</td><td>3</td><td><button class="action">Drop</button></td></tr></tbody>
+          </table>
+        </div>
+        <div class="semester-container">
+          <button class="toggle-btn" onclick="toggleSemester('300L2', event)"><i class="fas fa-caret-down"></i> Semester 2</button>
+          <table id="300L2" class="course-table" style="display:none;">
+            <tbody><tr><td>CSC302</td><td>Database Systems</td><td>3</td><td><button class="action">Drop</button></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Toggle main course details
+function toggleCourseDetails() {
+  const courseDetails = document.getElementById('courseDetails');
+  courseDetails.style.display = courseDetails.style.display === 'none' ? 'block' : 'none';
+}
+
+// Accordion toggle for levels
+function toggleLevel(levelId, event) {
+  const allLevels = document.querySelectorAll('.level-container > div[id]');
+  const clicked = document.getElementById(levelId);
+
+  allLevels.forEach(lvl => {
+    if (lvl.id !== levelId) {
+      lvl.style.display = 'none';
+      lvl.querySelectorAll('.course-table').forEach(tbl => tbl.style.display = 'none');
+      const btn = lvl.previousElementSibling;
+      btn.querySelector('i').className = 'fas fa-caret-down';
+    }
+  });
+
+  clicked.style.display = clicked.style.display === 'none' ? 'block' : 'none';
+  const icon = event.currentTarget.querySelector('i');
+  icon.className = clicked.style.display === 'none' ? 'fas fa-caret-down' : 'fas fa-caret-up';
+}
+
+// Accordion toggle for semesters
+function toggleSemester(semesterId, event) {
+  const parent = event.currentTarget.closest('.level-container');
+  const tables = parent.querySelectorAll('table');
+  const clicked = document.getElementById(semesterId);
+
+  tables.forEach(tbl => {
+    if (tbl.id !== semesterId) {
+      tbl.style.display = 'none';
+      tbl.previousElementSibling.querySelector('i').className = 'fas fa-caret-down';
+    }
+  });
+
+  clicked.style.display = clicked.style.display === 'none' ? 'table' : 'none';
+  const icon = event.currentTarget.querySelector('i');
+  icon.className = clicked.style.display === 'none' ? 'fas fa-caret-down' : 'fas fa-caret-up';
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.btn').forEach(btn => {
+    if (btn.textContent.includes('Reprint')) {
+      btn.addEventListener('click', () => alert('Reprint functionality would be implemented here.'));
+    }
+  });
+
+  document.querySelectorAll('.action').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const row = this.closest('tr');
+      const code = row.firstElementChild.textContent;
+      if (confirm(`Are you sure you want to drop ${code}?`)) {
+        row.style.opacity = '0.5';
+        this.textContent = 'Dropped';
+        this.disabled = true;
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
+
+
+    <!-- Results Section -->
+    <section id="results" style="display:none;">
+  <div class="card">
+    <h2>📊 Results Published</h2>
+
+    <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse; text-align:center;">
+      <tr style="background:#f4f4f4; font-weight:bold;">
+        <th>Code</th>
+        <th>Course Title</th>
+        <th>Session</th>
+        <th>Semester</th>
+        <th>Credits</th>
+        <th>Marks</th>
+        <th>Grade</th>
+        <th>GPA</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td>CSC101</td>
+        <td>Introduction to Computer Science</td>
+        <td>2024/2025</td>
+        <td>First</td>
+        <td>3</td>
+        <td>87</td>
+        <td>A</td>
+        <td>4.5</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>MTH102</td>
+        <td>Calculus I</td>
+        <td>2024/2025</td>
+        <td>First</td>
+        <td>3</td>
+        <td>74</td>
+        <td>B</td>
+        <td>3.5</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>GST101</td>
+        <td>Use of English I</td>
+        <td>2024/2025</td>
+        <td>First</td>
+        <td>2</td>
+        <td>65</td>
+        <td>C</td>
+        <td>2.5</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>PHY101</td>
+        <td>General Physics I</td>
+        <td>2024/2025</td>
+        <td>First</td>
+        <td>3</td>
+        <td>92</td>
+        <td>A</td>
+        <td>5.0</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>CSC201</td>
+        <td>Data Structures</td>
+        <td>2024/2025</td>
+        <td>Second</td>
+        <td>3</td>
+        <td>79</td>
+        <td>B</td>
+        <td>3.5</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>MTH201</td>
+        <td>Linear Algebra</td>
+        <td>2024/2025</td>
+        <td>Second</td>
+        <td>3</td>
+        <td>58</td>
+        <td>D</td>
+        <td>1.5</td>
+        <td>Pass</td>
+      </tr>
+      <tr>
+        <td>CSC202</td>
+        <td>Algorithms</td>
+        <td>2024/2025</td>
+        <td>Second</td>
+        <td>3</td>
+        <td>44</td>
+        <td>F</td>
+        <td>0.0</td>
+        <td>Fail</td>
+      </tr>
+    </table>
+
+    <p style="margin-top:15px;"><strong>CGPA:</strong> 3.5</p>
+    <button class="action">⬇️ Download Transcript</button>
+  </div>
+</section>
+
+    <!-- Fees Section -->
+    <section id="fees" style="display:none;">
+  <div class="card">
+    <h2>💰 Departmental Fees</h2>
+
+    <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse; text-align:center;">
+      <tr style="background:#f4f4f4; font-weight:bold;">
+        <th>Fee Type</th>
+        <th>Amount (₦)</th>
+        <th>Status</th>
+        <th>Session</th>
+        <th>Payment Date</th>
+        <th>Receipt</th>
+      </tr>
+      <tr>
+        <td>Departmental Levy</td>
+        <td>15,000</td>
+        <td>✅ Paid</td>
+        <td>2024/2025</td>
+        <td>05-July-2025</td>
+        <td><button class="action">Download</button></td>
+      </tr>
+      <tr>
+        <td>Lab Fee</td>
+        <td>10,000</td>
+        <td>✅ Paid</td>
+        <td>2024/2025</td>
+        <td>08-July-2025</td>
+        <td><button class="action">Download</button></td>
+      </tr>
+      <tr>
+        <td>ICT Levy</td>
+        <td>5,000</td>
+        <td>✅ Paid</td>
+        <td>2024/2025</td>
+        <td>09-July-2025</td>
+        <td><button class="action">Download</button></td>
+      </tr>
+      <tr>
+        <td>Library Fee</td>
+        <td>3,000</td>
+        <td>❌ Not Paid</td>
+        <td>2024/2025</td>
+        <td>-</td>
+        <td><button class="action">Pay Now</button></td>
+      </tr>
+      <tr>
+        <td>Sports Fee</td>
+        <td>2,000</td>
+        <td>✅ Paid</td>
+        <td>2024/2025</td>
+        <td>10-July-2025</td>
+        <td><button class="action">Download</button></td>
+      </tr>
+      <tr>
+        <td>Faculty Dues</td>
+        <td>7,500</td>
+        <td>❌ Not Paid</td>
+        <td>2024/2025</td>
+        <td>-</td>
+        <td><button class="action">Pay Now</button></td>
+      </tr>
+    </table>
+
+    <p style="margin-top:15px;"><strong>Total Fees:</strong> ₦42,500</p>
+    <p><strong>Paid:</strong> ₦32,000 ✅</p>
+    <p><strong>Outstanding:</strong> ₦10,500 ❌</p>
+  </div>
+</section>
+
+<section id="resources" style="display:none;">
+  <div class="card">
+    <h2>📚 Departmental Resources</h2>
+    <p>Find academic, student, staff, and departmental resources all in one place.</p>
+
+    <!-- 1. Academic Resources -->
+    <h3>📖 Academic Resources</h3>
+    <ul>
+      <li><a href="#">Lecture Notes & Handouts</a></li>
+      <li><a href="#">Past Questions & Solutions</a></li>
+      <li><a href="#">Curriculum & Syllabus (PDF)</a></li>
+      <li><a href="#">Recommended Textbooks & E-books</a></li>
+      <li><a href="#">Research Guides & Journals</a></li>
+    </ul>
+    <hr>
+
+    <!-- 2. Student Resources -->
+    <h3>🎓 Student Resources</h3>
+    <ul>
+      <li><a href="#">Departmental Handbook</a></li>
+      <li><a href="#">Academic Calendar</a></li>
+      <li><a href="#">Course Registration Guidelines</a></li>
+      <li><a href="#">Lecture & Exam Timetable</a></li>
+      <li><a href="#">Project/Thesis Guidelines</a></li>
+      <li><a href="#">Scholarships & Funding Opportunities</a></li>
+    </ul>
+    <hr>
+
+    <!-- 3. Staff Resources -->
+    <h3>👩‍🏫 Staff Resources</h3>
+    <ul>
+      <li><a href="#">Faculty Directory (Emails, Office Hours)</a></li>
+      <li><a href="#">Policies: Grading, Attendance, Plagiarism</a></li>
+      <li><a href="#">Templates (Reports, Research Papers)</a></li>
+    </ul>
+    <hr>
+
+    <!-- 4. Facilities & Labs -->
+    <h3>🔬 Facilities & Labs</h3>
+    <ul>
+      <li><a href="#">Departmental Laboratories Info</a></li>
+      <li><a href="#">Lab Access & Safety Guidelines</a></li>
+      <li><a href="#">Equipment Booking System</a></li>
+    </ul>
+    <hr>
+
+    <!-- 5. IT & Digital Resources -->
+    <h3>💻 IT & Digital Resources</h3>
+    <ul>
+      <li><a href="#">E-Learning Portal (Moodle/Blackboard)</a></li>
+      <li><a href="#">University Library & Online Databases</a></li>
+      <li><a href="#">Software Tools (MATLAB, SPSS, Python)</a></li>
+    </ul>
+    <hr>
+
+    <!-- 6. Forms & Downloads -->
+    <h3>📑 Forms & Downloads</h3>
+    <ul>
+      <li><a href="#">Course Registration Form</a></li>
+      <li><a href="#">Add/Drop Course Form</a></li>
+      <li><a href="#">Internship/IT Form</a></li>
+      <li><a href="#">Research/Project Submission Template</a></li>
+    </ul>
+    <hr>
+
+    <!-- 7. Career & Opportunities -->
+    <h3>🚀 Career & Opportunities</h3>
+    <ul>
+      <li><a href="#">Internship & Job Opportunities</a></li>
+      <li><a href="#">Professional Associations</a></li>
+      <li><a href="#">Workshops, Seminars & Conferences</a></li>
+    </ul>
+    <hr>
+
+    <!-- 8. General Support -->
+    <h3>🛠 General Support</h3>
+    <ul>
+      <li><a href="#">Frequently Asked Questions (FAQ)</a></li>
+      <li><a href="#">Contact Department Office</a></li>
+      <li><a href="#">Advisors & Counseling Services</a></li>
+    </ul>
+
+  </div>
+</section>
+
+
+    <!-- Sign Out Section -->
+    <section id="signout" style="display:none;">
+      <div class="card" style="text-align:center;">
+        <h2>Sign Out</h2>
+        <p>Are you sure you want to sign out?</p>
+        <button class="action" onclick="alert('Signed out!')">Yes, Sign Out</button>
+      </div>
+      <div class="links">
+        <a href="home.html"><i class="fas fa-arrow-left"></i> Back to Home</a>
+      </div>
+    </section>
+
+    <footer>
+      © 2025 Department of Software Engineering, FUTO. All Rights Reserved.
+      <div class="links">
+        <a href="home.html"><i class="fas fa-arrow-left"></i> Back to Home</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- JS -->
+<script>
+  // Toggle sidebar open/close
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('collapsed');
+  }
+
+  // Show a specific section and highlight the active button
+  function showSection(id, btn) {
+    // Hide all sections
+    document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+
+    // Show the selected one
+    document.getElementById(id).style.display = "block";
+
+    // Remove active state from all buttons
+    document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+
+    // Add active state to clicked button
+    if (btn) btn.classList.add('active');
+
+    // Auto-close sidebar on small screens
+    if (window.innerWidth <= 700) {
+      document.getElementById('sidebar').classList.add('collapsed');
+    }
+  }
+
+  // By default, show dashboard section on load
+  window.onload = () => {
+    showSection("dashboard", document.querySelector('.sidebar button'));
+  };
+</script>
+
+
+</body>
+</html>
+
