@@ -213,3 +213,12 @@ footer .socials a {
   cursor: pointer;
 }
 
+.Strong_password{
+  color: lightgreen;
+}
+.Weak_password{
+  color: red;
+}
+.Medium{
+  color: green;
+}
