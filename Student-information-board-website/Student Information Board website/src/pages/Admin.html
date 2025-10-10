@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin Dashboard — Student Portal (Local Demo)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --muted:#6b7280; --border:#e6ebf2; --radius:12px;
+      --accent-1:#1e90ff; --accent-2:#00c292; --accent-3:#ff7a59; --accent-4:#9b5cff;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;background:linear-gradient(180deg,#f7f9fc,#f5f7fb);color:#172033}
+    .center{display:flex;align-items:center;justify-content:center}
+    /* Login */
+    #loginWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .loginCard{width:100%;max-width:480px;background:var(--card);padding:22px;border-radius:14px;box-shadow:0 12px 30px rgba(12,20,40,0.08)}
+    .loginCard h2{margin:0 0 12px 0;color:var(--accent-4)} .input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);margin-top:8px}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent-1),var(--accent-2));color:#fff}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    /* Admin layout */
+    .appWrap{display:flex;min-height:100vh}
+    aside.sidebar{width:260px;background:linear-gradient(180deg,rgba(30,144,255,0.95),rgba(155,92,255,0.95));padding:18px;color:#fff;display:flex;flex-direction:column;gap:14px}
+    aside .brand{display:flex;gap:12px;align-items:center}
+    aside .brand .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent-2),var(--accent-3));display:flex;align-items:center;justify-content:center}
+    aside nav{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    aside button.navBtn{background:transparent;border:none;color:#fff;padding:10px 12px;text-align:left;border-radius:8px;cursor:pointer;font-weight:600}
+    aside button.navBtn.active{background:rgba(0,0,0,0.12)}
+    main{flex:1;padding:22px}
+    .topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 10px 28px rgba(12,20,40,0.05)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .col-4{grid-column:span 4} .col-3{grid-column:span 3} .col-6{grid-column:span 6} .col-12{grid-column:span 12}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    thead th{background:linear-gradient(90deg,var(--accent-1),var(--accent-4));color:#fff}
+    .muted{color:var(--muted)}
+    .actions{display:flex;gap:8px}
+    .formRow{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{background:linear-gradient(90deg,var(--accent-3),var(--accent-4));color:white;padding:6px 10px;border-radius:999px;font-weight:700}
+    .right{text-align:right}
+    .mt-12{margin-top:12px}
+    .mb-12{margin-bottom:12px}
+    /* responsive */
+    @media (max-width:1000px){
+      .grid{grid-template-columns:repeat(6,1fr)}
+      .col-4{grid-column:span 6}
+      aside{display:none}
+      main{padding:14px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginWrap">
+    <div class="loginCard card" id="loginCard">
+      <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+      <p class="small">Enter admin credentials to manage the portal. (Demo local-only)</p>
+      <div style="margin-top:12px">
+        <label class="small">Username</label>
+        <input id="adminUser" class="input" value="admin" />
+      </div>
+      <div style="margin-top:10px">
+        <label class="small">Password</label>
+        <input id="adminPass" class="input" type="password" value="admin123" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px">
+        <div><button class="btn btn-ghost" onclick="showDefaultCreds()">Default creds</button></div>
+        <div><button class="btn btn-primary" onclick="loginAdmin()">Login</button></div>
+      </div>
+      <p class="small mt-12">Tip: default username <code>admin</code> and password <code>admin123</code>. This is a demo — implement server auth for production.</p>
+    </div>
+  </div>
+
+  <!-- Admin app -->
+  <div class="appWrap" id="app" style="display:none">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo"><i class="fas fa-graduation-cap" style="color:white"></i></div>
+        <div>
+          <div style="font-weight:800">Portal Admin</div>
+          <div class="small">Manage students & courses</div>
+        </div>
+      </div>
+
+      <div style="margin-top:6px" id="adminInfo" class="small">Signed in as <strong>admin</strong></div>
+
+      <nav>
+        <button class="navBtn active" data-section="overview" onclick="navTo(event)">Overview</button>
+        <button class="navBtn" data-section="students" onclick="navTo(event)">Manage Students</button>
+        <button class="navBtn" data-section="courses" onclick="navTo(event)">Manage Courses</button>
+        <button class="navBtn" data-section="results" onclick="navTo(event)">Manage Results</button>
+        <button class="navBtn" data-section="fees" onclick="navTo(event)">Manage Fees</button>
+        <button class="navBtn" data-section="announcements" onclick="navTo(event)">Announcements</button>
+        <button class="navBtn" data-section="settings" onclick="navTo(event)">Settings</button>
+        <button class="navBtn" onclick="logoutAdmin()" style="margin-top:10px;background:rgba(0,0,0,0.12)"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+      </nav>
+
+      <div style="margin-top:auto" class="small muted">Local demo • Data stored in browser</div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 style="margin:0">Admin Dashboard</h1>
+          <div class="small muted">Control panel / Local demo</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" onclick="exportAll()">Export All Data</button>
+          <button class="btn btn-ghost" onclick="importAll()">Import Data</button>
+          <button class="btn btn-primary" onclick="resetDemo()">Reset Demo</button>
+        </div>
+      </div>
+
+      <!-- Sections -->
+      <section id="overview" class="card section">
+        <div class="grid">
+          <div class="col-4 card">
+            <h3>Total Students</h3>
+            <div style="font-size:28px;font-weight:800" id="statStudents">0</div>
+            <div class="small muted">Registered student records</div>
+          </div>
+          <div class="col-4 card">
+            <h3>Total Courses</h3>
+            <div style="font-size:28px;font-weight:800" id="statCourses">0</div>
+            <div class="small muted">Courses in catalog</div>
+          </div>
+          <div class="col-4 card">
+            <h3>Fees Collected</h3>
+            <div style="font-size:28px;font-weight:800" id="statFees">₦0</div>
+            <div class="small muted">Sum of paid fees</div>
+          </div>
+
+          <div class="col-6 card mt-12">
+            <h3>Recent Registrations</h3>
+            <table id="recentStudents">
+              <thead><tr><th>Name</th><th>Matric</th><th>Level</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="col-6 card mt-12">
+            <h3>Recent Activity</h3>
+            <ul id="recentActivity" style="list-style:none;padding-left:0;margin:0"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="students" class="card section" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>Manage Students</h2>
+          <div class="actions">
+            <button class="btn btn-ghost" onclick="bulkCreateStudents()">Create Sample Students</button>
+            <button class="btn btn-primary" onclick="showStudentForm()">Add Student</button>
+          </div>
+        </div>
+
+        <div class="mt-12 card">
+          <table id="studentsTable">
+            <thead><tr><th>Name</th><th>Matric</th><th>Email</th><th>Level</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- Student Form Modal (simple) -->
+        <div id="studentForm" class="card mt-12" style="display:none">
+          <h3 id="studentFormTitle">Add Student</h3>
+          <div class="formRow mt-12">
+            <input id="s_name" placeholder="Full name" class="input" />
+            <input id="s_matric" placeholder="Matric number" class="input" />
+            <input id="s_email" placeholder="Email" class="input" />
+            <select id="s_level" class="input">
+              <option value="100">100</option><option value="200">200</option><option value="300" selected>300</option><option value="400">400</option>
+            </select>
+          </div>
+          <div class="formRow mt-12">
+            <button class="btn btn-ghost" onclick="hideStudentForm()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveStudent()">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="courses" class="card section" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>Manage Courses</h2>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="showCourseForm()">Add Course</button>
+          </div>
+        </div>
+
+        <div class="mt-12 card">
+          <table id="coursesTable">
+            <thead><tr><th>Code</th><th>Title</th><th>Units</th><th>Level</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="courseForm" class="card mt-12" style="display:none">
+          <h3 id="courseFormTitle">Add Course</h3>
+          <div class="formRow mt-12">
+            <input id="c_code" placeholder="CSC301" class="input" />
+            <input id="c_title" placeholder="Operating Systems" class="input" />
+            <input id="c_units" type="number" placeholder="Units" class="input" />
+            <select id="c_level" class="input"><option>100</option><option>200</option><option selected>300</option><option>400</option></select>
+          </div>
+          <div class="formRow mt-12">
+            <button class="btn btn-ghost" onclick="hideCourseForm()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveCourse()">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="card section" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>Manage Results</h2>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="showResultForm()">Add Result</button>
+          </div>
+        </div>
+
+        <div class="mt-12 card">
+          <table id="resultsAdminTable">
+            <thead><tr><th>Matric</th><th>Code</th><th>Marks</th><th>Grade</th><th>GPA</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="resultForm" class="card mt-12" style="display:none">
+          <h3>Add / Edit Result</h3>
+          <div class="formRow mt-12">
+            <input id="r_matric" placeholder="Matric number" class="input" />
+            <input id="r_code" placeholder="Course code" class="input" />
+            <input id="r_marks" type="number" placeholder="Marks" class="input" />
+          </div>
+          <div class="formRow mt-12">
+            <button class="btn btn-ghost" onclick="hideResultForm()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveResult()">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="fees" class="card section" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>Manage Fees</h2>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="saveFeesSample()">Load Sample Fees</button>
+          </div>
+        </div>
+
+        <div class="mt-12 card">
+          <table id="feesAdminTable">
+            <thead><tr><th>Type</th><th>Amount</th><th>Paid</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="announcements" class="card section" style="display:none">
+        <h2>Announcements</h2>
+        <div class="formRow mt-12">
+          <input id="a_text" placeholder="Announcement text" class="input" />
+          <input id="a_tag" placeholder="Tag (e.g., Exam)" class="input" />
+          <button class="btn btn-primary" onclick="addAnnouncement()">Post</button>
+        </div>
+
+        <div class="mt-12 card">
+          <table id="annTable">
+            <thead><tr><th>Text</th><th>Tag</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="settings" class="card section" style="display:none">
+        <h2>Admin Settings</h2>
+        <div class="mt-12">
+          <label class="small">Change Admin Password (local only)</label>
+          <div class="formRow mt-12">
+            <input id="newPass" class="input" placeholder="new password" />
+            <button class="btn btn-primary" onclick="changePassword()">Change</button>
+          </div>
+          <div class="mt-12 small muted">Note: This demo stores admin credential hash in localStorage only for demonstration.</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* ---------- localStorage keys ---------- */
+    const LS_STUDENTS = 'students_v1';
+    const LS_COURSES = 'student_courses_v1'; // reuse existing student key
+    const LS_FEES = 'student_fees_v1';       // reuse
+    const LS_RESULTS = 'student_results_v1'; // reuse
+    const LS_ANN = 'announcements_v1';
+    const LS_ADMIN = 'portal_admin_v1';
+
+    /* ---------- Default data ---------- */
+    const defaultStudents = [
+      {name:"Onyedika Franklin", matric:"FUTO/SOE/20251234623", email:"softwareeng@gmail.com", level:"300"}
+    ];
+    const defaultCourses = loadLS(LS_COURSES, [
+      {code:"CSC301", title:"Operating Systems", units:3, level:"300"},
+      {code:"CSC302", title:"Database Systems", units:3, level:"300"}
+    ]);
+    const defaultResults = loadLS(LS_RESULTS, [
+      ["CSC101","Introduction to Computer Science","2024/2025","First",3,87,"A",4.5,"Pass"],
+      ["MTH102","Calculus I","2024/2025","First",3,74,"B",3.5,"Pass"]
+    ]);
+    const defaultFees = loadLS(LS_FEES, [
+      {type:"Departmental Levy", amount:15000, paid:true, date:"05-July-2025"},
+      {type:"Lab Fee", amount:10000, paid:true, date:"08-July-2025"},
+      {type:"Library Fee", amount:3000, paid:false, date:""}
+    ]);
+    const defaultAnn = loadLS(LS_ANN, [
+      {text:"Semester resumes on 16th June 2025", tag:"Academic"},
+      {text:"Course registration: 27th June – 15th Aug 2025", tag:"Registration"}
+    ]);
+
+    /* ---------- Helpers ---------- */
+    function saveLS(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+    function loadLS(k, fallback){ const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+    function money(n){ return new Intl.NumberFormat().format(n); }
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+    /* ---------- Admin login (simple) ---------- */
+    function showDefaultCreds(){ alert('Default admin: admin / admin123'); }
+    function loginAdmin(){
+      const user = document.getElementById('adminUser').value.trim();
+      const pass = document.getElementById('adminPass').value;
+      const stored = loadLS(LS_ADMIN, {user:'admin', passHash: btoa('admin123')});
+      if(user === stored.user && btoa(pass) === stored.passHash){
+        document.getElementById('loginWrap').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        initAdmin();
+      } else {
+        alert('Invalid credentials. Default: admin / admin123');
+      }
+    }
+    function logoutAdmin(){ if(confirm('Sign out?')){ location.reload(); } }
+    function changePassword(){
+      const np = document.getElementById('newPass').value;
+      if(!np) return alert('Enter a new password');
+      saveLS(LS_ADMIN, {user:'admin', passHash: btoa(np)});
+      alert('Password changed (local only). Keep it safe.');
+      document.getElementById('newPass').value = '';
+    }
+
+    /* ---------- Init admin ---------- */
+    function initAdmin(){
+      // ensure default data exist
+      if(!localStorage.getItem(LS_STUDENTS)) saveLS(LS_STUDENTS, defaultStudents);
+      if(!localStorage.getItem(LS_COURSES)) saveLS(LS_COURSES, defaultCourses);
+      if(!localStorage.getItem(LS_RESULTS)) saveLS(LS_RESULTS, defaultResults);
+      if(!localStorage.getItem(LS_FEES)) saveLS(LS_FEES, defaultFees);
+      if(!localStorage.getItem(LS_ANN)) saveLS(LS_ANN, defaultAnn);
+      // render overview
+      renderOverview();
+      renderStudents();
+      renderCourses();
+      renderResultsAdmin();
+      renderFeesAdmin();
+      renderAnnouncementsAdmin();
+    }
+
+    /* ---------- Navigation ---------- */
+    function navTo(e){
+      document.querySelectorAll('aside nav button.navBtn').forEach(b => b.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      const sec = e.currentTarget.getAttribute('data-section');
+      document.querySelectorAll('main section').forEach(s => s.style.display = 'none');
+      document.getElementById(sec).style.display = 'block';
+    }
+
+    /* ---------- Overview ---------- */
+    function renderOverview(){
+      const students = loadLS(LS_STUDENTS, defaultStudents);
+      const courses = loadLS(LS_COURSES, defaultCourses);
+      const fees = loadLS(LS_FEES, defaultFees);
+      document.getElementById('statStudents').textContent = students.length;
+      document.getElementById('statCourses').textContent = courses.length;
+      const totalCollected = fees.filter(f => f.paid).reduce((s,c)=>s+c.amount,0);
+      document.getElementById('statFees').textContent = '₦' + money(totalCollected);
+
+      // recent students
+      const tbody = document.querySelector('#recentStudents tbody'); tbody.innerHTML = '';
+      students.slice(-6).reverse().forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${s.name}</td><td>${s.matric}</td><td>${s.level}L</td>`;
+        tbody.appendChild(tr);
+      });
+
+      // recent activity (from results, fees, ann)
+      const act = [];
+      const results = loadLS(LS_RESULTS, defaultResults);
+      results.slice(-4).forEach(r => act.push(`<li class="small">${r[0]} result updated (${r[5]} marks)</li>`));
+      const ann = loadLS(LS_ANN, defaultAnn);
+      ann.slice(-3).forEach(a => act.push(`<li class="small">Posted: ${a.text}</li>`));
+      const feed = document.getElementById('recentActivity'); feed.innerHTML = act.join('') || '<li class="small muted">No recent activity</li>';
+    }
+
+    /* ---------- Students ---------- */
+    function renderStudents(){
+      const students = loadLS(LS_STUDENTS, defaultStudents);
+      const tbody = document.querySelector('#studentsTable tbody'); tbody.innerHTML = '';
+      students.forEach((s, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${s.name}</td><td>${s.matric}</td><td>${s.email||''}</td><td>${s.level}L</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-ghost" onclick="editStudent(${idx})">Edit</button>
+            <button class="btn btn-primary" onclick="deleteStudent(${idx})">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('statStudents').textContent = students.length;
+    }
+    function showStudentForm(){
+      document.getElementById('studentFormTitle').textContent = 'Add Student';
+      document.getElementById('s_name').value=''; document.getElementById('s_matric').value=''; document.getElementById('s_email').value=''; document.getElementById('s_level').value='300';
+      document.getElementById('studentForm').style.display = 'block';
+      document.getElementById('studentForm').dataset.editIndex = '';
+    }
+    function hideStudentForm(){ document.getElementById('studentForm').style.display = 'none'; }
+    function saveStudent(){
+      const name = document.getElementById('s_name').value.trim();
+      const matric = document.getElementById('s_matric').value.trim();
+      const email = document.getElementById('s_email').value.trim();
+      const level = document.getElementById('s_level').value;
+      if(!name || !matric) return alert('Provide name and matric');
+      const students = loadLS(LS_STUDENTS, defaultStudents);
+      const editIndex = document.getElementById('studentForm').dataset.editIndex;
+      if(editIndex){
+        students[editIndex] = {name, matric, email, level};
+      } else {
+        // prevent duplicate matric
+        if(students.find(s => s.matric === matric)) return alert('Matric number already exists');
+        students.push({name, matric, email, level});
+      }
+      saveLS(LS_STUDENTS, students);
+      renderStudents(); hideStudentForm(); renderOverview();
+    }
+    function editStudent(i){
+      const students = loadLS(LS_STUDENTS, defaultStudents);
+      const s = students[i];
+      document.getElementById('s_name').value = s.name; document.getElementById('s_matric').value = s.matric;
+      document.getElementById('s_email').value = s.email; document.getElementById('s_level').value = s.level;
+      document.getElementById('studentForm').style.display = 'block';
+      document.getElementById('studentForm').dataset.editIndex = i;
+      document.getElementById('studentFormTitle').textContent = 'Edit Student';
+    }
+    function deleteStudent(i){
+      if(!confirm('Delete this student record?')) return;
+      const students = loadLS(LS_STUDENTS, defaultStudents);
+      students.splice(i,1);
+      saveLS(LS_STUDENTS, students);
+      renderStudents(); renderOverview();
+    }
+    function bulkCreateStudents(){
+      if(!confirm('Create 5 sample students?')) return;
+      const base = loadLS(LS_STUDENTS, defaultStudents);
+      for(let j=1;j<=5;j++){
+        base.push({name:`Sample Student ${j}`, matric:`SAMP/2025/00${j}`, email:`s${j}@uni.edu`, level: j%4===0?400:300});
+      }
+      saveLS(LS_STUDENTS, base); renderStudents(); renderOverview();
+    }
+
+    /* ---------- Courses ---------- */
+    function renderCourses(){
+      const courses = loadLS(LS_COURSES, defaultCourses);
+      const tbody = document.querySelector('#coursesTable tbody'); tbody.innerHTML = '';
+      courses.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${c.code}</td><td>${c.title}</td><td>${c.units}</td><td>${c.level}L</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-ghost" onclick="editCourse(${idx})">Edit</button>
+            <button class="btn btn-primary" onclick="deleteCourse(${idx})">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('statCourses').textContent = courses.length;
+    }
+    function showCourseForm(){ document.getElementById('courseForm').style.display='block'; document.getElementById('courseFormTitle').textContent='Add Course'; document.getElementById('c_code').value=''; document.getElementById('c_title').value=''; document.getElementById('c_units').value='3'; document.getElementById('c_level').value='300'; document.getElementById('courseForm').dataset.editIndex=''; }
+    function hideCourseForm(){ document.getElementById('courseForm').style.display='none'; }
+    function saveCourse(){
+      const code = document.getElementById('c_code').value.trim().toUpperCase();
+      const title = document.getElementById('c_title').value.trim();
+      const units = Number(document.getElementById('c_units').value) || 0;
+      const level = document.getElementById('c_level').value;
+      if(!code || !title) return alert('Provide code and title');
+      const courses = loadLS(LS_COURSES, defaultCourses);
+      const editIndex = document.getElementById('courseForm').dataset.editIndex;
+      if(editIndex){
+        courses[editIndex] = {code, title, units, level};
+      } else {
+        if(courses.find(c => c.code === code && c.level === level)) return alert('Course exists');
+        courses.push({code, title, units, level});
+      }
+      saveLS(LS_COURSES, courses); renderCourses(); hideCourseForm(); renderOverview();
+    }
+    function editCourse(i){
+      const courses = loadLS(LS_COURSES, defaultCourses);
+      const c = courses[i];
+      document.getElementById('c_code').value = c.code; document.getElementById('c_title').value = c.title;
+      document.getElementById('c_units').value = c.units; document.getElementById('c_level').value = c.level;
+      document.getElementById('courseForm').style.display='block'; document.getElementById('courseForm').dataset.editIndex = i; document.getElementById('courseFormTitle').textContent='Edit Course';
+    }
+    function deleteCourse(i){
+      if(!confirm('Delete course?')) return;
+      const courses = loadLS(LS_COURSES, defaultCourses); courses.splice(i,1); saveLS(LS_COURSES, courses); renderCourses(); renderOverview();
+    }
+
+    /* ---------- Results ---------- */
+    function renderResultsAdmin(){
+      const results = loadLS(LS_RESULTS, defaultResults);
+      const tbody = document.querySelector('#resultsAdminTable tbody'); tbody.innerHTML = '';
+      results.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r[0] || ''}</td><td>${r[1] || ''}</td><td>${r[5] || ''}</td><td>${r[6] || ''}</td><td>${r[7] || ''}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-ghost" onclick="editResult(${idx})">Edit</button>
+            <button class="btn btn-primary" onclick="deleteResult(${idx})">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    function showResultForm(){ document.getElementById('resultForm').style.display='block'; document.getElementById('r_matric').value=''; document.getElementById('r_code').value=''; document.getElementById('r_marks').value=''; document.getElementById('resultForm').dataset.editIndex=''; }
+    function hideResultForm(){ document.getElementById('resultForm').style.display='none'; }
+    function saveResult(){
+      const matr = document.getElementById('r_matric').value.trim();
+      const code = document.getElementById('r_code').value.trim().toUpperCase();
+      const marks = Number(document.getElementById('r_marks').value || 0);
+      if(!matr || !code) return alert('Provide matric and course code');
+      const results = loadLS(LS_RESULTS, defaultResults);
+      // For simplicity, store as [code, title?, session, semester, credits?, marks, grade, gpa, status]
+      const grade = scoreToLetter(marks); const gpa = letterToGpa(grade);
+      const entry = [code, `Course ${code}`, '2024/2025', 'First', 3, marks, grade, gpa, grade==='F'?'Fail':'Pass', matr];
+      const editIndex = document.getElementById('resultForm').dataset.editIndex;
+      if(editIndex){
+        results[editIndex] = entry;
+      } else {
+        results.push(entry);
+      }
+      saveLS(LS_RESULTS, results); renderResultsAdmin(); hideResultForm(); renderOverview();
+    }
+    function editResult(i){
+      const results = loadLS(LS_RESULTS, defaultResults);
+      const r = results[i];
+      document.getElementById('r_matric').value = r[9] || '';
+      document.getElementById('r_code').value = r[0] || '';
+      document.getElementById('r_marks').value = r[5] || '';
+      document.getElementById('resultForm').style.display='block'; document.getElementById('resultForm').dataset.editIndex = i;
+    }
+    function deleteResult(i){
+      if(!confirm('Delete this result?')) return;
+      const results = loadLS(LS_RESULTS, defaultResults); results.splice(i,1); saveLS(LS_RESULTS, results); renderResultsAdmin(); renderOverview();
+    }
+    function scoreToLetter(score){
+      if(score >= 70) return 'A';
+      if(score >= 60) return 'B';
+      if(score >= 50) return 'C';
+      if(score >= 45) return 'D';
+      return 'F';
+    }
+    function letterToGpa(letter){ return ({A:4.5,B:3.5,C:2.5,D:1.5,F:0.0})[letter] || 0.0; }
+
+    /* ---------- Fees ---------- */
+    function renderFeesAdmin(){
+      const fees = loadLS(LS_FEES, defaultFees);
+      const tbody = document.querySelector('#feesAdminTable tbody'); tbody.innerHTML = '';
+      fees.forEach((f,idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${f.type}</td><td>₦${money(f.amount)}</td><td>${f.paid?'<span style="color:green">Paid</span>':'<span style="color:#c93b3b">Not paid</span>'}</td>
+          <td style="white-space:nowrap">${f.paid?`<button class="btn btn-ghost" onclick="downloadFee(${idx})">Download</button>`:`<button class="btn btn-primary" onclick="markFee(${idx})">Mark paid</button>`}</td>`;
+        tbody.appendChild(tr);
+      });
+      const collected = fees.filter(f => f.paid).reduce((s,c)=>s+c.amount,0); document.getElementById('statFees').textContent = '₦' + money(collected);
+    }
+    function markFee(i){
+      if(!confirm('Mark this fee as paid?')) return;
+      const fees = loadLS(LS_FEES, defaultFees); fees[i].paid = true; fees[i].date = new Date().toLocaleDateString(); saveLS(LS_FEES, fees); renderFeesAdmin(); renderOverview();
+    }
+    function downloadFee(i){
+      const fees = loadLS(LS_FEES, defaultFees); const f = fees[i];
+      const txt = `Receipt\nFee: ${f.type}\nAmount: ₦${money(f.amount)}\nDate: ${f.date}\nRef: RF-${Date.now()}`;
+      const blob = new Blob([txt], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${f.type.replace(/\s+/g,'_')}_receipt.txt`; a.click(); URL.revokeObjectURL(url);
+    }
+    function saveFeesSample(){ saveLS(LS_FEES, defaultFees); renderFeesAdmin(); alert('Sample fees loaded'); }
+
+    /* ---------- Announcements ---------- */
+    function renderAnnouncementsAdmin(){
+      const ann = loadLS(LS_ANN, defaultAnn); const tbody = document.querySelector('#annTable tbody'); tbody.innerHTML = '';
+      ann.forEach((a, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${a.text}</td><td>${a.tag||''}</td><td><button class="btn btn-primary" onclick="deleteAnnouncement(${idx})">Delete</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    function addAnnouncement(){
+      const text = document.getElementById('a_text').value.trim();
+      const tag = document.getElementById('a_tag').value.trim();
+      if(!text) return alert('Enter announcement text');
+      const ann = loadLS(LS_ANN, defaultAnn); ann.push({text, tag}); saveLS(LS_ANN, ann); renderAnnouncementsAdmin(); renderOverview(); alert('Announcement posted (local).'); document.getElementById('a_text').value=''; document.getElementById('a_tag').value='';
+    }
+    function deleteAnnouncement(i){ if(!confirm('Delete announcement?')) return; const ann = loadLS(LS_ANN, defaultAnn); ann.splice(i,1); saveLS(LS_ANN, ann); renderAnnouncementsAdmin(); }
+
+    /* ---------- Export / Import / Reset ---------- */
+    function exportAll(){
+      const data = {
+        students: loadLS(LS_STUDENTS, defaultStudents),
+        courses: loadLS(LS_COURSES, defaultCourses),
+        fees: loadLS(LS_FEES, defaultFees),
+        results: loadLS(LS_RESULTS, defaultResults),
+        announcements: loadLS(LS_ANN, defaultAnn)
+      };
+      const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'portal_admin_export.json'; a.click(); URL.revokeObjectURL(url);
+    }
+    function importAll(){
+      const input = document.createElement('input'); input.type='file'; input.accept='application/json';
+      input.onchange = e => {
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try{
+            const data = JSON.parse(reader.result);
+            if(data.students) saveLS(LS_STUDENTS, data.students);
+            if(data.courses) saveLS(LS_COURSES, data.courses);
+            if(data.fees) saveLS(LS_FEES, data.fees);
+            if(data.results) saveLS(LS_RESULTS, data.results);
+            if(data.announcements) saveLS(LS_ANN, data.announcements);
+            alert('Data imported (local)');
+            initAdmin();
+          }catch(err){ alert('Invalid file'); }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+    function resetDemo(){
+      if(!confirm('Reset portal to demo defaults? This will overwrite local data.')) return;
+      localStorage.removeItem(LS_STUDENTS); localStorage.removeItem(LS_COURSES); localStorage.removeItem(LS_FEES); localStorage.removeItem(LS_RESULTS); localStorage.removeItem(LS_ANN);
+      initAdmin(); alert('Demo reset.'); location.reload();
+    }
+
+    /* ---------- Utilities & helpers ---------- */
+    function renderResultsAdmin(){ renderResultsAdmin(); } // ensure function exists above
+    // avoid hoisting issue: re-declare properly
+    // (we already defined renderResultsAdmin earlier)
+    // keep functions accessible
+    // initial call handled in initAdmin after login
+
+    /* ---------- Boot ---------- */
+    // wired so when login succeeds initAdmin() will render everything.
+    // but ensure some defaults exist so student portal and admin share same keys:
+    if(!localStorage.getItem(LS_STUDENTS)) saveLS(LS_STUDENTS, defaultStudents);
+    if(!localStorage.getItem(LS_COURSES)) saveLS(LS_COURSES, defaultCourses);
+    if(!localStorage.getItem(LS_FEES)) saveLS(LS_FEES, defaultFees);
+    if(!localStorage.getItem(LS_RESULTS)) saveLS(LS_RESULTS, defaultResults);
+    if(!localStorage.getItem(LS_ANN)) saveLS(LS_ANN, defaultAnn);
+    if(!localStorage.getItem(LS_ADMIN)) saveLS(LS_ADMIN, {user:'admin', passHash: btoa('admin123')});
+  </script>
+</body>
+</html>

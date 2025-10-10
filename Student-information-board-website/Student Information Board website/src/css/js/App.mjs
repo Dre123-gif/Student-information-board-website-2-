@@ -1,5 +1,6 @@
-import { Login } from "../class/Login.mjs";
-import { Users } from "../class/Users.mjs";
+import { Users } from "../../class/Users.mjs";
+import { Login } from "../../class/Login.mjs";
+
 // the Login button
 const loginBtn = document.querySelector('.btn');
 // the register button
@@ -16,6 +17,7 @@ loginBtn.addEventListener('click', () => {
     console.log(userLogin, userLogin.getStudentId());
     // check if the user name and password is correct
     userLogin.verifyLogins();
+    // validate user credincal
     
 });
 
@@ -37,27 +39,30 @@ registerBtn.addEventListener('click', () => {
 
     // check if the Dom element Excite
      if(regPass){
+        // if the password is strong set password
+         Register.setPassword(regPass);
         if (Register.setPassword(regPass) === 'strong') {
             const messageElement = document.querySelector('.message');
             if (messageElement) {
                 messageElement.innerHTML = 'Great! Your password is strong and secure';
-                messageElement.classList.remove('weak_password')
-                messageElement.classList.add('Strong_password');
+                messageElement.classList.remove('Weak')
+                messageElement.classList.add('Strong');
              }
         }else if(Register.setPassword(regPass) === 'weak'){
             const messageElement = document.querySelector('.message');
             // check if the Dom element exsite
             if (messageElement) {
-                messageElement.innerHTML = 'Your password is too weak. Please use at least 8 character, including uppercase,letters, numbers, and special symbols.'
-                messageElement.classList.add('Weak_password');
-                messageElement.classList.remove('Strong_password');
+                messageElement.innerHTML = 'Your password is too weak. Please use at least 8 character, including uppercase,letters, numbers, and special symbols.';
+                messageElement.classList.add('Weak');
+                messageElement.classList.remove('Strong');
+                
             }
         }
      }else{
         // check if the Dom element exsite
         if (messageElement) {
                 messageElement.innerHTML = ''
-                messageElement.classList.remove('weak_password','Strong_password');
+                messageElement.classList.remove('Weak','Strong');
             }
      }
     // display output

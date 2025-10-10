@@ -21,19 +21,10 @@ body {
   line-height: 1.6;
   background: #f9f9f9;
   color: #333;
-  background-image: url('/Student Information Board website/asset/images/SOE.jpg');
-  background-size: contain;
-  background-repeat: no-repeat;
 }
-
 
 /* Navbar */
 .navbar {
-  position: fixed;
-  z-index: 999;
-  top: 0;
-  right: 0;
-  left: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -45,7 +36,6 @@ body {
 .logo { font-size: 1.5rem; font-weight: bold; }
 
 .nav-links {
-  transform: translateX(-50px);
   display: flex;
   list-style: none;
 }
@@ -84,7 +74,7 @@ body {
 /* Hero */
 .hero {
   height: 90vh;
-   /* <-- Replace with your image filename */
+  background:linear-gradient(rgba(0, 0, 0, 0.416),rgba(0, 0, 0, 0.416)),url('/Student-information-board-website/Student Information Board website/asset/images/SOE.jpg') no-repeat center center/cover; /* <-- Replace with your image filename */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -92,8 +82,6 @@ body {
   color: white;
   padding: 0 1rem;
   position: relative;
-  width: 100vw;
-  
 }
 
 /* Dark overlay for readability */
@@ -213,12 +201,3 @@ footer .socials a {
   cursor: pointer;
 }
 
-.Strong_password{
-  color: lightgreen;
-}
-.Weak_password{
-  color: red;
-}
-.Medium{
-  color: green;
-}
