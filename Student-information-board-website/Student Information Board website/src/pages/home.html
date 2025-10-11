@@ -3,14 +3,276 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Departmental Student Information Website</title>
-  <link rel="stylesheet" href="/Student-information-board-website/Student Information Board website/src/css/style.css">
-  <!-- Favicon for the website -->
-  <link rel="icon" href="/Student-information-board-website/Student Information Board website/asset/images/FUTO_logo.png" type="image/png">
-</head>
-<body>
+  <title>FUTO Department of Software Engineering</title>
+  <link rel="icon" href="/Student-information-board-website/Student Information Board website/images/FUTO_logo.png" type="image/png">
 
-  <!-- Navigation -->
+  <style>
+    /* ====== GLOBAL STYLES ====== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #f4f7fa;
+      color: #333;
+      line-height: 1.6;
+    
+    }
+
+    /* ====== NAVBAR ====== */
+    header {
+      background: linear-gradient(90deg, #002366, #004080);
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .logo img {
+      border-radius: 50%;
+      border: 2px solid #ffd700;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #ffd700;
+      text-shadow: 0 0 10px #ffd700;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 26px;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* ====== HERO SECTION ====== */
+    .hero {
+      position: relative;
+      background :linear-gradient(rgba(0, 0, 0, 0.251),rgba(0, 0, 0, 0.251)), url('/Student-information-board-website/Student Information Board website/asset/images/SOE.jpg') center/cover no-repeat;
+      color: white;
+      text-align: center;
+      padding: 120px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 450px;
+      overflow: hidden;
+     
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-text {
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 1.5s ease;
+    }
+
+    .hero h1 {
+      font-size: 3.2rem;
+      color: #ffd700;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .hero p {
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ====== ANNOUNCEMENTS SECTION ====== */
+    .announcements {
+      padding: 70px 20px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .announcements h2 {
+      font-size: 2rem;
+      margin-bottom: 35px;
+      color: #003366;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #ffffff, #f0f8ff);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      color: #004080;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    /* ====== LATEST NEWS ====== */
+    .news {
+      padding: 60px 20px;
+      text-align: center;
+      background: #eaf3ff;
+    }
+
+    .news h2 {
+      color: #003366;
+      font-size: 2rem;
+      margin-bottom: 25px;
+    }
+
+    .news article {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .news article p {
+      margin-top: 10px;
+      color: #555;
+    }
+
+    /* ====== CONTACT SECTION ====== */
+    .contact {
+      background: linear-gradient(90deg, #002244, #004080);
+      color: white;
+      padding: 70px 20px;
+      text-align: center;
+    }
+
+    .contact h2 {
+      font-size: 2rem;
+      margin-bottom: 25px;
+      color: #ffd700;
+    }
+
+    .contact p {
+      margin-bottom: 8px;
+    }
+
+    .contact a {
+      color: #ffd700;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .contact a:hover {
+      text-decoration: underline;
+    }
+
+    /* ====== FOOTER ====== */
+    footer {
+      background: #001f3f;
+      color: white;
+      text-align: center;
+      padding: 18px 10px;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* ====== RESPONSIVE MENU ====== */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        background: #002a66;
+        position: absolute;
+        top: 70px;
+        right: 0;
+        width: 220px;
+        border-radius: 0 0 0 10px;
+        padding: 15px;
+      }
+
+      .nav-links.active {
+        display: flex;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ====== NAVIGATION ====== -->
   <header>
     <nav class="navbar">
       <div class="logo">
@@ -19,67 +281,69 @@
       </div>
       <ul class="nav-links">
         <li><a href="#" class="active" aria-current="page">Home</a></li>
-       <li><a href="login.html">Student Login</a></li>
-        <li><a href="#news">News</a></li>
+        <li><a href="login.html">Student Login</a></li>
         <li><a href="#announcements">Announcements</a></li>
+        <li><a href="#news">News</a></li>
         <li><a href="#contact">Contact Us</a></li>
       </ul>
       <button class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
     </nav>
   </header>
 
-  <!-- Hero Section -->
+  <!-- ====== HERO SECTION ====== -->
   <section class="hero" role="banner">
     <div class="hero-text">
-      <h1>Back to School</h1>
-      <p>Department of Software Engineering</p>
+      <h1>Welcome Back to School</h1>
+      <p>Department of Software Engineering, FUTO</p>
     </div>
-    <!-- background image for hero -->
-    <img src="" alt="" class="hero-bg">
   </section>
 
-  <!-- Announcements Section -->
+  <!-- ====== ANNOUNCEMENTS ====== -->
   <section id="announcements" class="announcements">
     <h2>📢 Announcements</h2>
     <div class="cards">
       <article class="card">
-        <h3>Resumption</h3>
-        <p>Students are expected for a semester break resumption on <b>1st June 2025</b>.</p>
+        <h3>🎓 Resumption</h3>
+        <p>Students are expected to resume for the new semester on <b>1st June 2025</b>.</p>
       </article>
       <article class="card">
-        <h3>New Library Hours</h3>
-        <p>Starting next month, the library will be open from <b>8AM - 9PM</b> on weekdays.</p>
+        <h3>📚 Library Hours</h3>
+        <p>New library schedule: <b>8AM - 9PM</b> (Mon–Fri).</p>
       </article>
       <article class="card">
-        <h3>Course Registration</h3>
-        <p>Opens on the <b>27th of June</b> and will be closed on the <b>15th of August</b>.</p>
+        <h3>📝 Course Registration</h3>
+        <p>Begins <b>27th June</b> and ends <b>15th August 2025</b>. Register early to avoid penalties.</p>
       </article>
     </div>
   </section>
 
-  <!-- Contact Section -->
+  <!-- ====== NEWS SECTION ====== -->
+  <section id="news" class="news">
+    <h2>📰 Latest Department News</h2>
+    <article>
+      <h3>Software Hackathon 2025</h3>
+      <p>The department will host a national-level hackathon in August 2025. Students are encouraged to form teams and participate!</p>
+    </article>
+  </section>
+
+  <!-- ====== CONTACT SECTION ====== -->
   <section id="contact" class="contact">
     <h2>Contact Us</h2>
     <p>Email: <a href="mailto:software@futo.edu.ng">software@futo.edu.ng</a></p>
-    <p>Phone: +234-XXX-XXX-XXXX</p>
-    <p>Address: Federal University of Technology, Owerri</p>
+    <p>Phone: +234-803-555-1212</p>
+    <p>Address: Federal University of Technology, Owerri, Imo State, Nigeria</p>
   </section>
 
-  <!-- Footer -->
+  <!-- ====== FOOTER ====== -->
   <footer>
-    <p>&copy; 2025 Department of Software Engineering, MyUNIV. All rights reserved.</p>
+    <p>&copy; 2025 Department of Software Engineering, FUTO. All rights reserved.</p>
   </footer>
 
-  <!-- JavaScript for Mobile Menu -->
+  <!-- ====== JAVASCRIPT ====== -->
   <script>
     const toggle = document.querySelector('.menu-toggle');
     const navLinks = document.querySelector('.nav-links');
-
-    toggle.addEventListener('click', () => {
-      navLinks.classList.toggle('active');
-    });
+    toggle.addEventListener('click', () => navLinks.classList.toggle('active'));
   </script>
-  <script type="module" src="/Student Information Board website/src/js/App.mjs"></script>
-
 </body>
 </html>
